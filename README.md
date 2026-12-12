@@ -1,8 +1,8 @@
-# ISPConfig Prosody · 0.1.0
+# ISPConfig Prosody · 0.2.0
 
 Single-domain account management for a private XMPP service. Tested on Ubuntu 24.04, Prosody 13.0.8 (epoll), PHP 8.3 and ISPConfig 3.3.3p3. Standalone add-on. No ISPConfig database changes. The stock Metronome module must stay disabled.
 
-The System menu exposes XMPP → Prosody to the primary administrator. Czech and English labels. Create, list, reset passwords, disable, enable and delete. Disable first and enter the full JID to delete. Deletion is irreversible without a backup. The domain is fixed at installation. Use lowercase ASCII account names starting with a letter or digit. Choose random 16–128 character printable ASCII passwords without spaces.
+The System menu exposes XMPP → Prosody to the primary administrator. Czech and English labels. Create, list, reset passwords, disable, enable and delete. Choose New account or use the actions beside an existing account. Disable first and enter the full JID to delete. Deletion is irreversible without a backup. The domain is fixed at installation. Use lowercase ASCII account names starting with a letter or digit. Choose random 16–128 character printable ASCII passwords without spaces.
 
 ## Deployment
 
