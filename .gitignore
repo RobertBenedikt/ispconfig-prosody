@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.key
+*.pem
+*.crt
+*.tgz
+*.log
+.env*
+policy.json
+inventory.json

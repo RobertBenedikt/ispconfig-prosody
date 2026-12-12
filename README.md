@@ -1,5 +1,17 @@
 # ISPConfig Prosody · 0.3.1
 
+[Český návod](docs/cs.md) · [Installation](docs/install.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+
+**Robert Benedikt** · Independent community project.
+
+![XMPP account management with sample data](docs/accounts.png)
+
+<details><summary>Domain administration with sample data</summary>
+
+![Domain administration](docs/domains.png)
+
+</details>
+
 Single-server ISPConfig add-on for multi-domain XMPP. Tested on Ubuntu 24.04, Prosody 13.0.8 (epoll), PHP 8.3 and ISPConfig 3.3.3p3. Uses native menu hooks, no ISPConfig database migrations. Keep the stock Metronome backend disabled.
 
 ## Administration
@@ -32,7 +44,7 @@ journalctl -u isp-prosody-sync.service -n 20
 
 The backend stage restarts Prosody and tests disposable accounts on the primary domain. The panel test requires a directory readable by ispconfig. Run it in an isolated copy using runuser -u ispconfig -- bash test-panel.sh. The test simulates the ISPConfig application context. Also verify the actual authenticated UI.
 
-For a new deployment, install Prosody 13 from its [official repository](https://prosody.im/download/package_repository), with the service initially stopped. Use the 0.2.0 release to bootstrap a single domain with the machine FQDN and a valid full-chain certificate. Then apply the upgrade above. The included install.sh and activate.sh are legacy bootstrap helpers. Do not run these by themselves as a 0.3.0 installation.
+For a new deployment follow the [fresh installation guide](docs/install.md) before the upgrade steps.
 
 ## DNS and TLS
 
