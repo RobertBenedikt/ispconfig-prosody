@@ -58,7 +58,8 @@ elseif ($info['ready']) $button('start',$t('Zapnout','Enable')); ?></td>
 <td data-label="<?=$t('Správa','Access')?>"><?php if ($d!==$primary && $live && $want && $owner): ?>
 <?=$t('Zákazník','Client')?> #<?=$owner['id']?><br>
 <?php if ($grant===$owner['binding']) $button('revoke',$t('Odebrat přístup','Revoke'));
-else $button('grant',$t('Povolit správu','Grant access'));
+// Codex 2026-12-12 02:40 CET. Name the client in both delegation labels.
+else $button('grant',$t('Povolit správu klientem','Allow client management'));
 elseif ($grant): $button('revoke',$t('Odebrat přístup','Revoke'));
 else: ?>—<?php endif; ?></td></tr>
 <?php endforeach; ?></tbody></table></div>

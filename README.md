@@ -20,7 +20,7 @@ Single-server ISPConfig add-on for multi-domain XMPP. Tested on Ubuntu 24.04, Pr
 
 Open System → XMPP → XMPP domains as the primary administrator. Only domains with local DNS and a verified certificate / key pair can be newly enabled. A website is optional. Domain activation, deactivation and certificate changes briefly restart Prosody. A stopped domain retains its accounts. The primary server domain remains permanently admin-only.
 
-After activation, review the client ID before granting access. **This delegates all accounts on that domain**, including password resets and permanent deletion. Client access starts disabled. Mail → XMPP → Prosody appears for eligible clients when the Mail menu is reloaded. Each request checks current ISPConfig ownership, active client, mail module, explicit binding and client XMPP limit. Ambiguous owners are excluded. Positive quotas count all accounts on currently delegated active domains, including disabled accounts. Zero denies access, negative means unlimited. Removing a grant blocks future panel operations but does not disconnect XMPP users. Review accounts and disable domains before transferring ownership.
+After activation, review the client ID before clicking **Allow client management**. **This delegates all accounts on that domain**, including password resets and permanent deletion. Client access starts disabled. Mail → XMPP → Prosody appears for eligible clients when the Mail menu is reloaded. Each request checks current ISPConfig ownership, active client, mail module, explicit binding and client XMPP limit. Ambiguous owners are excluded. Positive quotas count all accounts on currently delegated active domains, including disabled accounts. Zero denies access, negative means unlimited. Removing a grant blocks future panel operations but does not disconnect XMPP users. Review accounts and disable domains before transferring ownership.
 
 Select an active domain to filter accounts or create a JID. The password generator uses browser Web Crypto over HTTPS, selects a 24-character password and fills both fields. Choose a unique password. Disable before deleting and confirm the full JID.
 
@@ -60,7 +60,7 @@ Run ./downgrade.sh /path/to/backup --check and inspect changes before using --re
 
 ## Česky
 
-Hlavní správce vybere Systém → XMPP → Domény XMPP. Po zapnutí domény obnovte seznam za dvě až tři minuty. Ověřte číslo zákazníka a teprve poté použijte Povolit správu. Zákazník uvidí účty v E-mail → XMPP → Prosody. Odebrání oprávnění neruší účty. U nové adresy vyberte doménu a zadejte pouze jméno bez zavináče. Uložte si vygenerované heslo před odesláním formuláře.
+Hlavní správce vybere Systém → XMPP → Domény XMPP. Po zapnutí domény obnovte seznam za dvě až tři minuty. Ověřte číslo zákazníka a teprve poté použijte **Povolit správu klientem**. Zákazník uvidí účty v E-mail → XMPP → Prosody. Odebrání oprávnění neruší účty. U nové adresy vyberte doménu a zadejte pouze jméno bez zavináče. Uložte si vygenerované heslo před odesláním formuláře.
 
 ## Authors & Credits
 
