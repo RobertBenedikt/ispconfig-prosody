@@ -1,5 +1,7 @@
 # ISPConfig Prosody · 0.3.1
 
+![Developed with OpenAI Codex](https://img.shields.io/badge/Developed_with-OpenAI_Codex-412991?logo=openai&logoColor=white)
+
 [Český návod](docs/cs.md) · [Installation](docs/install.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
 **Robert Benedikt** · Independent community project.
@@ -59,3 +61,10 @@ Run ./downgrade.sh /path/to/backup --check and inspect changes before using --re
 ## Česky
 
 Hlavní správce vybere Systém → XMPP → Domény XMPP. Po zapnutí domény obnovte seznam za dvě až tři minuty. Ověřte číslo zákazníka a teprve poté použijte Povolit správu. Zákazník uvidí účty v E-mail → XMPP → Prosody. Odebrání oprávnění neruší účty. U nové adresy vyberte doménu a zadejte pouze jméno bez zavináče. Uložte si vygenerované heslo před odesláním formuláře.
+
+## Authors & Credits
+
+- **Robert Benedikt** – Project creator, architecture, requirements and maintainer.
+- **OpenAI Codex (GPT-6)** – AI-assisted software development, implementation, security review, testing and documentation.
+
+*This project was developed through collaboration between Robert Benedikt and OpenAI Codex.*
