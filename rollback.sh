@@ -1,5 +1,7 @@
 #!/bin/bash
 # Codex 2026-12-12 01:30 CET: revert only this add-on, retain accounts and backups.
+# Codex 2026-12-12 02:06 CET. Prevent partial removal while managed domains exist.
+if [[ -d /etc/prosody/isp-managed ]]; then echo "Use downgrade.sh before removing the single-host installation"; exit 1; fi
 set -euo pipefail
 cd "$(dirname "$0")"
 web=/usr/local/ispconfig/interface/web/admin

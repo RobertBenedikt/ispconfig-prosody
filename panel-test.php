@@ -5,7 +5,7 @@ class TestAuth {
     public function check_module_permissions($m) { if($m!=='admin') throw new Exception; }
     public function is_superadmin(){return true;}
 }
-$app=(object)['auth'=>new TestAuth];
+$app=(object)['db'=>null,'auth'=>new TestAuth];
 define('ISPC_WEB_PATH',__DIR__);
 $_SESSION['s']['user']=['typ'=>'admin','userid'=>1];
 require __DIR__.'/admin.conf.php';
@@ -25,6 +25,7 @@ foreach (['create','disable','delete'] as $action) {
     $_SERVER['REQUEST_METHOD']='POST';
     $_POST=['xp_token'=>$_SESSION['xmpp_csrf'],'xp_user'=>$testUser,'xp_action'=>$action,
            'xp_password'=>bin2hex(random_bytes(18)),'xp_confirm'=>$testUser.'@'.$testHost];
+    $_POST['xp_domain']=$testHost; $_POST['xp_repeat']=$_POST['xp_password'];
     $before=$_POST['xp_token'];
     // PHP declares named functions unconditionally. Repeat requests using a fresh worker.
     $proc=proc_open([PHP_BINARY,__DIR__.'/worker.php'],[['pipe','r'],['pipe','w'],['pipe','w']],$pipes);

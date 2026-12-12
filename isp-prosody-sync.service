@@ -1,0 +1,10 @@
+# Codex 2026-12-12 02:02 CET. Scan root-owned certificates without granting panel key access.
+[Unit]
+Description=ISPConfig Prosody domain synchronization
+After=mariadb.service prosody.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/isp-prosody/sync.py
+TimeoutStartSec=180
+PrivateTmp=true
+NoNewPrivileges=true

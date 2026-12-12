@@ -1,39 +1,49 @@
-# ISPConfig Prosody · 0.2.0
+# ISPConfig Prosody · 0.3.0
 
-Single-domain account management for a private XMPP service. Tested on Ubuntu 24.04, Prosody 13.0.8 (epoll), PHP 8.3 and ISPConfig 3.3.3p3. Standalone add-on. No ISPConfig database changes. The stock Metronome module must stay disabled.
+Single-server ISPConfig add-on for multi-domain XMPP. Tested on Ubuntu 24.04, Prosody 13.0.8 (epoll), PHP 8.3 and ISPConfig 3.3.3p3. Uses native menu hooks, no ISPConfig database migrations. Keep the stock Metronome backend disabled.
 
-The System menu exposes XMPP → Prosody to the primary administrator. Czech and English labels. Create, list, reset passwords, disable, enable and delete. Choose New account or use the actions beside an existing account. Disable first and enter the full JID to delete. Deletion is irreversible without a backup. The domain is fixed at installation. Use lowercase ASCII account names starting with a letter or digit. Choose random 16–128 character printable ASCII passwords without spaces.
+## Administration
 
-## Deployment
+Open System → XMPP → XMPP domains as the primary administrator. Only domains with local DNS and a verified certificate / key pair can be newly enabled. A website is optional. Domain activation, deactivation and certificate changes briefly restart Prosody. A stopped domain retains its accounts. The primary server domain remains permanently admin-only.
 
-Target a fresh, single-host system only. Review scripts and test in staging. Scripts do not install dependencies, configure DNS, request certificates or change firewalls. Back up the ISPConfig interface, packages, APT, systemd, firewall and any existing Prosody data. Do not overwrite an existing deployment. Use a valid automated full-chain certificate for the JID domain. Prefer a dedicated key. Systemd passes the certificate and key to Prosody on startup.
+After activation, review the client ID before granting access. **This delegates all accounts on that domain**, including password resets and permanent deletion. Client access starts disabled. Mail → XMPP → Prosody appears for eligible clients when the Mail menu is reloaded. Each request checks current ISPConfig ownership, active client, mail module, explicit binding and client XMPP limit. Ambiguous owners are excluded. Positive quotas count all accounts on currently delegated active domains, including disabled accounts. Zero denies access, negative means unlimited. Removing a grant blocks future panel operations but does not disconnect XMPP users. Review accounts and disable domains before transferring ownership.
 
-Install ACL utilities, OpenSSL, PHP CLI, Python 3, cron, unattended-upgrades and Prosody 13 from the [upstream repository](https://prosody.im/download/package_repository). Keep Prosody stopped until configured. The panel must run as ispconfig. Run as root inside a trusted copy.
+Select an active domain to filter accounts or create a JID. The password generator uses browser Web Crypto over HTTPS, selects a 24-character password and fills both fields. Choose a unique password. Disable before deleting and confirm the full JID.
+
+## Prerequisites
+
+Single server with ID 1, database dbispconfig, local root mysql socket, ISPConfig user ispconfig, hostname -f matching the primary XMPP host. Requires Python 3 with cryptography, PHP CLI, iproute2, ACL utilities, OpenSSL, systemd, cron and a trusted Prosody 13 install. Review scripts in staging. Do not copy this repository to a document root. Only the files explicitly installed by the scripts belong in ISPConfig. The test scripts use disposable accounts.
+
+## Upgrade from 0.2.0
+
+Run as root from the repository. Keep the backup path printed by backup.sh. For a consistent snapshot schedule a maintenance window and pause writes. Keep an encrypted off-server copy.
 
 ```bash
-./install.sh backend chat.example.org /path/fullchain.pem /path/privkey.pem
-systemctl start prosody
-runuser -u ispconfig -- python3 -S - chat.example.org < smoke.py
-runuser -u ispconfig -- bash test-panel.sh
-./install.sh panel
-./activate.sh
-./rollback.sh --check
+./backup.sh
+php -d zend.assertions=1 -d assert.exception=1 permissions-test.php
+python3 request-test.py
+./isolated.sh
+./upgrade.sh prepare
+./upgrade.sh backend
+./upgrade.sh panel
+systemctl status isp-prosody-sync.timer
+journalctl -u isp-prosody-sync.service -n 20
 ```
 
-The test-panel script expects the current directory and fixtures readable by ispconfig. Never deploy test fixtures in the web root. Tests create temporary users and delete them on success. Inspect any leftovers after failures. Panel tests simulate the ISPConfig application context. Also verify the actual browser session manually.
+The backend stage restarts Prosody and tests disposable accounts on the primary domain. The panel test requires a directory readable by ispconfig. Run it in an isolated copy using runuser -u ispconfig -- bash test-panel.sh. The test simulates the ISPConfig application context. Also verify the actual authenticated UI.
 
-Activation binds TCP 5222 on IPv4 and IPv6, enables startup and schedules daily certificate refresh checks. It adds the stable Prosody repository to unattended upgrades on Noble, including regular releases. Verify with unattended-upgrade --dry-run --debug before opening TCP 5222. Monitor new releases, compatibility and certificate dates. The configuration uses service credentials visible inside the systemd service. Standalone prosodyctl certificate checks may not see them. Verify live STARTTLS.
+For a new deployment, install Prosody 13 from its [official repository](https://prosody.im/download/package_repository), with the service initially stopped. Use the 0.2.0 release to bootstrap a single domain with the machine FQDN and a valid full-chain certificate. Then apply the upgrade above. The included install.sh and activate.sh are legacy bootstrap helpers. Do not run these by themselves as a 0.3.0 installation.
 
-## Trust boundaries
+## DNS and TLS
 
-Access to the socket grants control of every account. Restrict processes running as ispconfig and prosody. The socket uses Linux ACLs and a fixed operation set. No network admin API. No plaintext password storage by this plugin. Any server-side password handling depends on secure HTTPS and trusted panel code. Audit proxy and application logging. Use full service restarts to reapply ACLs after changes. Recheck both panel files after ISPConfig upgrades.
+Every resolved address must be local. No automatic DNS changes, ACME issuance or SRV discovery. The synchronizer checks active web and mail domains and exact certificate filenames under root-managed acme.sh and ISPConfig web SSL directories. For additional domains place a full chain and key named example.org.crt and example.org.key under /etc/isp-prosody-certs. Use root ownership and 0600 for the key. Files and ancestors must be trusted, with no symlinks or group/world write access. Renew certificates at their source. The primary service retains the daily rotation check from 0.2.0.
 
-No federation, open registration, file upload or message archive module. Offline storage is enabled. PEP supports device metadata. Clients must enforce OMEMO and verify keys. The service does not enforce encrypted message content. No AI or privileged automation included.
+Every two minutes the timer validates the hostnames, chains and keys. Only selected additional hosts get private key copies under /etc/prosody/isp-managed. A failed rollout attempts to restore the previous version. The UI flags missing certificates and expiry within 21 days. Monitor the systemd journal. No email alerts are configured. Preserve /var/lib/isp-prosody, /etc/prosody and /var/lib/prosody when backing up. Verify the panel files after ISPConfig upgrades.
 
 ## Recovery
 
-Close any added firewall rules. Run ./rollback.sh --check then ./rollback.sh --restore after reviewing changes. This stops Prosody, backs up its data, moves plugin files aside and restores the original Prosody configuration. Packages, repository, data and firewall are managed separately. Never restore an entire system configuration over unrelated newer changes.
+Run ./downgrade.sh /path/to/backup --check and inspect changes before using --restore. The downgrade stops synchronization, archives the current state and restores the old panel and config. Secondary domains go offline. User stores are retained. The older rollback.sh is solely for removing a single-host installation after downgrade.
 
-## Česká obsluha
+## Česky
 
-V ISPConfig otevřete jako hlavní správce Systém → XMPP → Prosody. Vyberte Nový účet, zadejte jméno bez domény a nové heslo. V klientu zadejte celou adresu. Pro smazání nejprve účet zablokujte a potom potvrďte celou adresu. V klientu zapněte OMEMO a ověřte otisky zařízení.
+Hlavní správce vybere Systém → XMPP → Domény XMPP. Po zapnutí domény obnovte seznam za dvě až tři minuty. Ověřte číslo zákazníka a teprve poté použijte Povolit správu. Zákazník uvidí účty v E-mail → XMPP → Prosody. Odebrání oprávnění neruší účty. U nové adresy vyberte doménu a zadejte pouze jméno bez zavináče. Uložte si vygenerované heslo před odesláním formuláře.

@@ -1,0 +1,9 @@
+# Codex 2026-12-12 02:02 CET. Periodic activation and certificate renewal.
+[Unit]
+Description=Update ISPConfig Prosody domains
+[Timer]
+OnBootSec=90
+OnUnitInactiveSec=2min
+AccuracySec=15s
+[Install]
+WantedBy=timers.target

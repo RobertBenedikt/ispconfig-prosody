@@ -3,7 +3,8 @@ local um = require "prosody.core.usermanager"
 local json = require "prosody.util.json"
 local server = require "prosody.net.server"
 local unix = require "socket.unix"
-local host = module.host
+local primary = module.host
+-- Codex 2026-12-12 01:55 CET. Restrict management to loaded local virtual hosts.
 local path = "/run/isp-prosody/accounts.sock"
 local sock, watcher
 local function valid(u)
@@ -11,6 +12,8 @@ local function valid(u)
 end
 local function handle(q)
   if type(q)~="table" then return "invalid" end
+  local host=q.host or primary
+  if type(host)~="string" or not prosody.hosts[host] or prosody.hosts[host].type~="local" then return "invalid" end
   local a,u,p=q.action,q.user,q.password
   if a=="list" then
     local rows={}
