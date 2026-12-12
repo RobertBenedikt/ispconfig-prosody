@@ -18,7 +18,8 @@ while [[ $(systemctl show -p ActiveState --value isp-prosody-sync.service) =~ ^(
 systemctl stop prosody
 tar -czf "$dst/latest.tgz" -C / etc/prosody var/lib/prosody var/lib/isp-prosody usr/local/lib/isp-prosody "$i/web/admin/prosody.php" "$i/web/admin/lib/admin.conf.php"
 tar -tzf "$dst/latest.tgz" >/dev/null
-for f in /etc/systemd/system/isp-prosody-sync.{timer,service} /usr/local/lib/isp-prosody/sync.py "/$i/web/mail/prosody.php" "/$i/web/mail/lib/menu.d/prosody.menu.php" "/$i/lib/isp-prosody-access.php" "/$i/lib/isp-prosody-domains.php" /var/lib/isp-prosody /etc/prosody/isp-managed; do
+# Codex 2026-12-12 02:46 CET. Remove the limits hook on downgrade.
+for f in "/$i/lib/plugins/isp_prosody_limits.inc.php" /etc/systemd/system/isp-prosody-sync.{timer,service} /usr/local/lib/isp-prosody/sync.py "/$i/web/mail/prosody.php" "/$i/web/mail/lib/menu.d/prosody.menu.php" "/$i/lib/isp-prosody-access.php" "/$i/lib/isp-prosody-domains.php" /var/lib/isp-prosody /etc/prosody/isp-managed; do
  if [[ -e "$f" ]]; then mv "$f" "$dst/"; fi
 done
 tar -xzf "$backup/before.tgz" -C / etc/prosody/prosody.cfg.lua usr/local/lib/isp-prosody/mod_ispaccounts.lua "$i/web/admin/prosody.php" "$i/web/admin/lib/admin.conf.php"

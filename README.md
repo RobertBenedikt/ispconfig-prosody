@@ -24,6 +24,8 @@ After activation, review the client ID before clicking **Allow client management
 
 Select an active domain to filter accounts or create a JID. The password generator uses browser Web Crypto over HTTPS, selects a 24-character password and fills both fields. Choose a unique password. Disable before deleting and confirm the full JID.
 
+On the client Limits tab, the primary administrator sees the Prosody host and delegation instructions when the native XMPP selector is empty. Sign out and back in after installing the hook. Only the XMPP account limit applies to Prosody.
+
 ## Prerequisites
 
 Single server with ID 1, database dbispconfig, local root mysql socket, ISPConfig user ispconfig, hostname -f matching the primary XMPP host. Requires Python 3 with cryptography, PHP CLI, iproute2, ACL utilities, OpenSSL, systemd, cron and a trusted Prosody 13 install. Review scripts in staging. Do not copy this repository to a document root. Only the files explicitly installed by the scripts belong in ISPConfig. The test scripts use disposable accounts.

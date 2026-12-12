@@ -8,7 +8,7 @@ i=/usr/local/ispconfig/interface
 case "$1" in
 prepare)
  test "$(mysql -N dbispconfig -e 'SELECT GROUP_CONCAT(server_id) FROM server')" = 1
- for path in "$base" "$root" "$i/web/mail/prosody.php" "$i/web/mail/lib/menu.d/prosody.menu.php" "$i/lib/isp-prosody-access.php" "$i/lib/isp-prosody-domains.php" /etc/systemd/system/isp-prosody-sync.{timer,service} /usr/local/lib/isp-prosody/sync.py; do test ! -e "$path"; done
+ for path in "$i/lib/plugins/isp_prosody_limits.inc.php" "$base" "$root" "$i/web/mail/prosody.php" "$i/web/mail/lib/menu.d/prosody.menu.php" "$i/lib/isp-prosody-access.php" "$i/lib/isp-prosody-domains.php" /etc/systemd/system/isp-prosody-sync.{timer,service} /usr/local/lib/isp-prosody/sync.py; do test ! -e "$path"; done
  install -d -m750 -g ispconfig "$base"
  install -d -m700 -o ispconfig "$base/requests"
  echo '{}' | install -o ispconfig -m600 /dev/stdin "$base/requests/policy.json"
@@ -34,6 +34,8 @@ backend)
  ;;
 panel)
  test -s "$root/pre030.cfg"
+ # Codex 2026-12-12 02:46 CET. Register the client limits explanation.
+ install -m644 isp_prosody_limits.inc.php "$i/lib/plugins/"
  install -m644 access.php "$i/lib/isp-prosody-access.php"
  install -m644 domains.php "$i/lib/isp-prosody-domains.php"
  install -m644 prosody.php "$i/web/admin/prosody.php"
