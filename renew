@@ -1,0 +1,12 @@
+#!/bin/bash
+# Codex 2026-12-12 01:28 CET: refresh systemd credentials only after valid renewal.
+set -euo pipefail
+systemctl is-active --quiet prosody || exit 0
+source /etc/isp-prosody-tls
+openssl x509 -in "$CERT" -checkhost "$HOST" -noout | grep -q 'does match'
+openssl verify -untrusted "$CERT" "$CERT" >/dev/null
+cmp <(openssl x509 -in "$CERT" -pubkey -noout) <(openssl pkey -in "$KEY" -pubout)
+served=$(timeout 12 openssl s_client -connect 127.0.0.1:5222 -servername "$HOST" -starttls xmpp -xmpphost "$HOST" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)
+if [[ "$served" != "$(openssl x509 -in "$CERT" -noout -fingerprint -sha256)" ]]; then
+ systemctl restart prosody
+fi

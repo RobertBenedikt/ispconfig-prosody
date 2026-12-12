@@ -1,0 +1,24 @@
+-- Codex 2026-12-12 01:25 CET: single private XMPP domain.
+plugin_paths = { "/usr/local/lib/isp-prosody" }
+pidfile = "/run/prosody/prosody.pid"
+log = { { levels = { min = "info" }, to = "console" } }
+interfaces = { "127.0.0.1" }
+c2s_ports = { 5222 }
+s2s_ports = {}
+modules_disabled = { "s2s"; "register"; "register_ibr"; }
+modules_enabled = {
+ "disco"; "roster"; "saslauth"; "tls"; "blocklist"; "carbons";
+ "pep"; "private"; "vcard4"; "vcard_legacy"; "ping"; "time";
+ "smacks"; "csi_simple"; "offline"; "limits";
+}
+allow_registration = false
+c2s_require_encryption = true
+authentication = "internal_hashed"
+storage = "internal"
+ssl = {
+ key = "/run/credentials/prosody.service/xmpp.key";
+ certificate = "/run/credentials/prosody.service/xmpp.crt";
+ protocol = "tlsv1_2+";
+}
+VirtualHost "@HOST@"
+modules_enabled = { "ispaccounts" }
