@@ -1,6 +1,12 @@
 <?php
 // Codex 2026-12-12 01:56 CET. Explicit domain activation and revocable owner permissions.
 if (!defined('ISPC_WEB_PATH') || !$admin) exit;
+// Codex 2026-12-12 02:14 CET. Localize certificate dates only at display time.
+$expiryText = static function ($iso) use ($t) {
+    if (!$iso) return $t('Chybí','Missing');
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $iso);
+    return $date && $date->format('Y-m-d') === $iso ? $t($date->format('d.m.Y'), $iso) : $iso;
+};
 $owners=xpOwners($app->db);
 $primary=$inventory['primary'];
 if ($post) {
@@ -43,7 +49,7 @@ onclick="for(const k of ['target','binding','change'])document.getElementById('x
 <?php }; ?>
 <tr><td><strong><?=$esc($d)?></strong><br><small><?=$esc($info['source'])?></small></td>
 <td data-label="DNS"><?=$info['dns']?'OK':$t('Prověřit','Check')?></td>
-<td data-label="TLS" class="<?=$info['warn']?'text-danger':''?>"><?=$esc($info['expiry']?:$t('Chybí','Missing'))?><?=$info['warn']?' ⚠':''?></td>
+<td data-label="TLS" class="<?=$info['warn']?'text-danger':''?>"><?=$esc($expiryText($info['expiry']))?><?=$info['warn']?' ⚠':''?></td>
 <td data-label="XMPP"><?=$live?$t('Aktivní','Active'):$t('Neaktivní','Inactive')?><br>
 <?php if ($d===$primary) echo $t('Hlavní','Primary');
 elseif ($want!==$live) { echo $t('Čeká na změnu','Pending'); if ($want) $button('cancel',$t('Zrušit','Cancel')); }

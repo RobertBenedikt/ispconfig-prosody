@@ -1,4 +1,4 @@
-# ISPConfig Prosody · 0.3.0
+# ISPConfig Prosody · 0.3.1
 
 Single-server ISPConfig add-on for multi-domain XMPP. Tested on Ubuntu 24.04, Prosody 13.0.8 (epoll), PHP 8.3 and ISPConfig 3.3.3p3. Uses native menu hooks, no ISPConfig database migrations. Keep the stock Metronome backend disabled.
 
